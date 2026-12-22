@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block title %}Report an Item | CampusFind{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading-row">
+    <div>
+        <h1 class="page-heading">Report an Item</h1>
+        <p class="page-subtitle">Help your campus community find lost belongings.</p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+        ← Back to Dashboard
+    </a>
+</div>
+
+<div class="form-panel">
+
+    <h2 class="section-heading">Item Information</h2>
+    <p class="section-description">Provide accurate details to help other students.</p>
+
+    <form method="POST" action="{{ url_for('report_item') }}">
+
+        <label for="title">Item name</label>
+        <input class="form-control"
+               type="text"
+               id="title"
+               name="title"
+               placeholder="Example: Black Wallet"
+               maxlength="150"
+               required>
+
+        <label for="description">Description</label>
+        <textarea class="form-control"
+                  id="description"
+                  name="description"
+                  placeholder="Describe the item and its identifying features..."
+                  required></textarea>
+
+        <label for="category">Category</label>
+        <select class="form-control" id="category" name="category" required>
+            <option value="">Select a category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Books">Books</option>
+            <option value="ID Cards">ID Cards</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="location">Last seen / found location</label>
+        <input class="form-control"
+               type="text"
+               id="location"
+               name="location"
+               placeholder="Example: College Library"
+               maxlength="150"
+               required>
+
+        <label for="item_type">Report type</label>
+        <select class="form-control" id="item_type" name="item_type" required>
+            <option value="">Select report type</option>
+            <option value="Lost">I lost this item</option>
+            <option value="Found">I found this item</option>
+        </select>
+
+        <button type="submit" class="btn">Submit Item Report</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

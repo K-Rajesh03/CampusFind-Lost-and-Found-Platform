@@ -1,0 +1,82 @@
+
+{% extends "base.html" %}
+
+{% block title %}CampusFind | Campus Lost & Found{% endblock %}
+
+{% block public_content %}
+
+<section class="hero">
+
+    <div>
+        <span class="hero-tag">YOUR CAMPUS. YOUR COMMUNITY.</span>
+
+        <h1>Lost something? <span>Find it here.</span></h1>
+
+        <p>
+            CampusFind connects students across colleges to report lost belongings,
+            discover found items and help reunite people with their possessions.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('register') }}" class="btn">Get Started →</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">Sign In</a>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <h3>Recently reported items</h3>
+
+        <div class="preview-row">
+            <div>
+                <strong>Student ID Card</strong>
+                <small>Library · Electronics? No, ID Cards</small>
+            </div>
+            <span class="badge badge-lost">LOST</span>
+        </div>
+
+        <div class="preview-row">
+            <div>
+                <strong>Black Wallet</strong>
+                <small>College Library</small>
+            </div>
+            <span class="badge badge-found">FOUND</span>
+        </div>
+
+        <div class="preview-row">
+            <div>
+                <strong>Water Bottle</strong>
+                <small>College Canteen</small>
+            </div>
+            <span class="badge badge-found">FOUND</span>
+        </div>
+
+        <p class="section-description">
+            Sample preview of the CampusFind experience.
+        </p>
+    </div>
+
+</section>
+
+<section class="features">
+
+    <div class="feature-card">
+        <span class="stat-icon">⌕</span>
+        <h3>Find Lost Belongings</h3>
+        <p>Search item reports and filter them by category, type and college.</p>
+    </div>
+
+    <div class="feature-card">
+        <span class="stat-icon">＋</span>
+        <h3>Report an Item</h3>
+        <p>Report lost or found belongings with useful descriptions and locations.</p>
+    </div>
+
+    <div class="feature-card">
+        <span class="stat-icon">✓</span>
+        <h3>Recover Your Item</h3>
+        <p>Submit identifying details and let the original reporter review your claim.</p>
+    </div>
+
+</section>
+
+{% endblock %}

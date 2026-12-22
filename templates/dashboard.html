@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CampusFind{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading-row">
+    <div>
+        <h1 class="page-heading">Good to see you, {{ name }}!</h1>
+        <p class="page-subtitle">Here's what's happening in your campus community.</p>
+    </div>
+
+    <a href="{{ url_for('report_item') }}" class="btn">
+        + Report an Item
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Reports</span>
+            <span class="stat-icon">▦</span>
+        </div>
+        <strong class="stat-value">{{ total_items }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Lost Items</span>
+            <span class="stat-icon">⌕</span>
+        </div>
+        <strong class="stat-value">{{ lost_count }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Found Items</span>
+            <span class="stat-icon">✓</span>
+        </div>
+        <strong class="stat-value">{{ found_count }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Recovered Items</span>
+            <span class="stat-icon">♧</span>
+        </div>
+        <strong class="stat-value">{{ recovered_count }}</strong>
+    </div>
+
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="section-heading">Find an Item</h2>
+            <p class="section-description">Search lost and found reports across colleges.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('dashboard') }}" class="filter-form">
+
+        <input
+            class="field-control"
+            type="text"
+            name="search"
+            placeholder="Search item name or description..."
+            value="{{ search }}"
+        >
+
+        <select class="field-control" name="item_type">
+            <option value="">All Types</option>
+            <option value="Lost" {% if selected_type == "Lost" %}selected{% endif %}>Lost</option>
+            <option value="Found" {% if selected_type == "Found" %}selected{% endif %}>Found</option>
+        </select>
+
+        <select class="field-control" name="category">
+            <option value="">All Categories</option>
+            {% for cat in ["Electronics", "Books", "ID Cards", "Accessories", "Other"] %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select class="field-control" name="college">
+            <option value="">All Colleges</option>
+            {% for college_name in colleges %}
+                <option value="{{ college_name }}" {% if selected_college == college_name %}selected{% endif %}>
+                    {{ college_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn">Search</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Clear</a>
+
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="section-heading">Recent Item Reports</h2>
+            <p class="section-description">{{ items|length }} result(s) matching your search.</p>
+        </div>
+    </div>
+
+    {% if items %}
+
+        <div class="items-grid">
+
+            {% for item in items %}
+
+                <article class="item-card">
+
+                    <div class="item-card-top">
+                        <div>
+                            <h3 class="item-title">{{ item.title }}</h3>
+                            <div class="item-meta">
+                                <span>{{ item.category }}</span>
+                                <span>{{ item.date_reported.strftime("%d %b %Y") }}</span>
+                            </div>
+                        </div>
+
+                        {% if item.item_type == "Found" %}
+                            <span class="badge badge-found">FOUND</span>
+                        {% else %}
+                            <span class="badge badge-lost">LOST</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="item-description">{{ item.description }}</p>
+
+                    <div class="item-meta">
+                        <span>⌖ {{ item.location }}</span>
+                        <span>▣ {{ item.college }}</span>
+                    </div>
+
+                    <div class="item-divider"></div>
+
+                    <div class="item-card-top">
+                        <span class="stat-label">Item status</span>
+
+                        {% if item.status == "Recovered" %}
+                            <span class="badge badge-recovered">RECOVERED</span>
+                        {% else %}
+                            <span class="badge badge-available">AVAILABLE</span>
+                        {% endif %}
+                    </div>
+
+                    {% if item.user_id == current_user_id %}
+
+                        <p class="section-description">You reported this item.</p>
+
+                    {% elif item.item_type == "Found" and item.status == "Available" %}
+
+                        <form method="POST"
+                              action="{{ url_for('claim_item', item_id=item.id) }}"
+                              class="claim-form">
+
+                            <label for="message-{{ item.id }}" class="stat-label">
+                                Think this belongs to you? Submit identifying details.
+                            </label>
+
+                            <textarea
+                                id="message-{{ item.id }}"
+                                name="message"
+                                placeholder="Describe identifying details..."
+                                minlength="10"
+                                maxlength="1000"
+                                required
+                            ></textarea>
+
+                            <button type="submit" class="btn">Submit Claim</button>
+
+                        </form>
+
+                    {% elif item.status == "Recovered" %}
+
+                        <p class="section-description">This item has been recovered.</p>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">⌕</div>
+            <h3>No items found</h3>
+            <p>Try changing your search or filters.</p>
+        </div>
+
+    {% endif %}
+</div>
+
+<div class="panel" id="my-claims">
+
+    <div class="panel-header">
+        <div>
+            <h2 class="section-heading">Claims on Your Reports</h2>
+            <p class="section-description">Review students who have claimed your found items.</p>
+        </div>
+        <span class="badge badge-pending">{{ claim_rows|length }} TOTAL</span>
+    </div>
+
+    {% if claim_rows %}
+
+        {% for claim, item, claimant in claim_rows %}
+
+            <div class="claim-card">
+
+                <div class="item-card-top">
+                    <div>
+                        <h3 class="item-title">{{ item.title }}</h3>
+                        <p class="section-description">
+                            Claim submitted by {{ claimant.name }}
+                        </p>
+                    </div>
+
+                    {% if claim.claim_status == "Accepted" %}
+                        <span class="badge badge-accepted">ACCEPTED</span>
+                    {% elif claim.claim_status == "Rejected" %}
+                        <span class="badge badge-rejected">REJECTED</span>
+                    {% else %}
+                        <span class="badge badge-pending">PENDING</span>
+                    {% endif %}
+                </div>
+
+                <p><strong>College:</strong> {{ claimant.college }}</p>
+                <p><strong>Identifying details:</strong> {{ claim.message }}</p>
+
+                {% if claim.claim_status == "Pending" and item.status == "Available" %}
+
+                    <form method="POST"
+                          action="{{ url_for('decide_claim', claim_id=claim.id) }}"
+                          class="claim-actions">
+
+                        <button type="submit"
+                                name="decision"
+                                value="Accepted"
+                                class="btn btn-success">
+                            Accept Claim
+                        </button>
+
+                        <button type="submit"
+                                name="decision"
+                                value="Rejected"
+                                class="btn btn-danger">
+                            Reject Claim
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">◇</div>
+            <h3>No claims yet</h3>
+            <p>Claims submitted by other students will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

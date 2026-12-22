@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | CampusFind{% endblock %}
+
+{% block public_content %}
+
+<div class="form-panel">
+
+    <h1 class="page-heading">Welcome back</h1>
+    <p class="page-subtitle">Sign in to continue to your CampusFind account.</p>
+
+    <form method="POST" action="{{ url_for('login') }}">
+
+        <label for="email">Email address</label>
+        <input class="form-control"
+               type="email"
+               id="email"
+               name="email"
+               placeholder="you@example.com"
+               required>
+
+        <label for="password">Password</label>
+        <input class="form-control"
+               type="password"
+               id="password"
+               name="password"
+               placeholder="Enter your password"
+               required>
+
+        <button type="submit" class="btn">Sign In</button>
+
+    </form>
+
+    <p class="form-note">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+
+</div>
+
+{% endblock %}
